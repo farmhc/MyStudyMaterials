@@ -23,6 +23,10 @@ button.primary,#save{background:var(--forest);color:var(--cream);border-color:va
 button.primary:hover,#save:hover{background:#34573e}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #66834f;outline-offset:3px}
 #catalogTitle{margin-bottom:24px}
+.call-map{list-style:none;padding:0;margin:12px 0}
+.call-map li{border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:5px 0;background:var(--cream);overflow-wrap:anywhere}
+.call-map li[aria-current="step"]{background:var(--mist);border-color:#66834f;box-shadow:inset 3px 0 #66834f}
+.call-map small{display:block;color:var(--fern)}
 #executionStep .actions{margin:10px 0}#executionStep button{min-height:44px}
 .search{margin-bottom:30px}
 .search label{display:block;margin-bottom:6px;color:var(--fern);font-size:14px;font-weight:650}
@@ -97,6 +101,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <div class="bar"><h2>실행 결과</h2><div class="actions"><label id="scenarioControl" hidden>실행 조건 <select id="scenario"><option value="success">성공</option><option value="failure">실패</option></select></label><button class="primary" id="run">▶ 실행</button></div></div>
     <div id="executionStep" hidden>
       <p id="stepDescription" role="status"></p>
+      <ol id="callMap" class="call-map" aria-label="호출 순서" hidden></ol>
       <pre id="stepCode" class="console"></pre>
       <div class="actions">
         <button type="button" id="nextStep" class="primary">다음 단계</button>
@@ -517,9 +522,13 @@ function executionSteps(note, failure) {
       [[failure ? 8 : 7], failure ? '실패 처리 · catch가 오류 메시지를 출력합니다.' : '성공 처리 · then이 응답 값을 출력합니다.', 1]
     ]
     case 1: return [
-      [[1, 6, 7, 8], '팀 조회 · 타이머에 팀 결과를 전달할 콜백을 예약합니다.'],
-      [[2, 9, 10, 11], '멤버 조회 · 팀을 받은 콜백이 team.id로 두 번째 조회를 시작합니다.'],
-      [[3], '결과 출력 · 두 번째 콜백이 멤버 이름을 출력합니다.', 1]
+      [[1, 6], '팀 조회 요청', 0, ['예제 시작', 'findTeam', "'개발팀', 팀을 받을 callback"]],
+      [[7], '팀 결과 전달을 예약합니다.', 0, ['findTeam', 'setTimeout', '콜백, 20ms']],
+      [[7, 1], '타이머가 실행되면 팀 객체가 콜백으로 전달됩니다.', 0, ['팀 조회 타이머', '팀 콜백', "{ id: 7, name: '개발팀' }"]],
+      [[2, 9], '팀 콜백 안에서 멤버를 요청합니다.', 0, ['팀 콜백', 'findMembers', 'team.id = 7, 멤버를 받을 callback']],
+      [[10], '멤버 결과 전달을 예약합니다.', 0, ['findMembers', 'setTimeout', '콜백, 20ms']],
+      [[10, 2], '타이머가 실행되면 멤버 목록이 콜백으로 전달됩니다.', 0, ['멤버 조회 타이머', '멤버 콜백', "['민지', '준호']"]],
+      [[3], '멤버 이름이 실제 출력에 추가됩니다.', 1, ['멤버 콜백', 'console.log', "'민지, 준호'"]]
     ]
     case 2: return [
       [[1, 4, 5, 6], '팀 조회 · 팀 결과를 받을 Promise를 만듭니다.'],
@@ -555,6 +564,21 @@ element('run').onclick = () => {
   let drawn = 0
   let workerDone = false
   element('executionStep').hidden = !steps.length
+  const callMap = element('callMap')
+  callMap.hidden = !steps.some(([, , , call]) => call)
+  callMap.replaceChildren(...steps.flatMap(([, , , call], index) => {
+    if (!call) return []
+    const [caller, callee, args] = call
+    const row = document.createElement('li')
+    row.dataset.step = index
+    const connection = document.createElement('strong')
+    connection.textContent = caller + ' → ' + callee
+    const values = document.createElement('small')
+    values.textContent = '전달값 · ' + args
+    row.append(connection, values)
+    return [row]
+  }))
+
   function flush() {
     const output = element('output')
     while (drawn < Math.min(allowance, messages.length)) {
@@ -587,6 +611,10 @@ element('run').onclick = () => {
   }
   function nextStep() {
     const [block, description, prints = 0] = steps[step++]
+    for (const row of callMap.children) {
+      if (Number(row.dataset.step) === step - 1) row.setAttribute('aria-current', 'step')
+      else row.removeAttribute('aria-current')
+    }
     const ordered = [...block].sort((left, right) => left - right)
     highlightLines(ordered.map(line => line - 1))
     element('stepDescription').textContent = step + '/' + steps.length + ' · ' + description
