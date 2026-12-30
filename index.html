@@ -23,6 +23,7 @@ button.primary,#save{background:var(--forest);color:var(--cream);border-color:va
 button.primary:hover,#save:hover{background:#34573e}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #66834f;outline-offset:3px}
 #catalogTitle{margin-bottom:24px}
+#executionStep .actions{margin:10px 0}#executionStep button{min-height:44px}
 .search{margin-bottom:30px}
 .search label{display:block;margin-bottom:6px;color:var(--fern);font-size:14px;font-weight:650}
 .search input{width:min(100%,660px);padding:14px 16px;background:var(--cream);border-color:var(--line);border-radius:10px}
@@ -97,6 +98,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <div id="executionStep" hidden>
       <p id="stepDescription" role="status"></p>
       <pre id="stepCode" class="console"></pre>
+      <div class="actions">
+        <button type="button" id="nextStep" class="primary">다음 줄</button>
+        <button type="button" id="stopSteps">중지</button>
+      </div>
     </div>
     <div class="results">
       <div>실행 전 · 예상 출력<pre class="console" id="expected"></pre></div>
@@ -532,7 +537,6 @@ element('run').onclick = () => {
   let step = 0
   let allowance = steps.length ? 0 : Infinity
   let drawn = 0
-  let animation
   let workerDone = false
   element('executionStep').hidden = !steps.length
   function flush() {
@@ -550,7 +554,8 @@ element('run').onclick = () => {
   }
   function stop() {
     clearTimeout(timer)
-    clearTimeout(animation)
+    element('nextStep').disabled = true
+    element('stopSteps').disabled = true
     removeEventListener('message', receive)
     frame.remove()
     running = null
@@ -571,8 +576,10 @@ element('run').onclick = () => {
     element('stepCode').textContent = lines[line - 1].trim()
     if (prints) allowance++
     flush()
-    if (step < steps.length) animation = setTimeout(nextStep, 650)
-    else finish()
+    if (step === steps.length) {
+      element('nextStep').disabled = true
+      finish()
+    }
   }
   const timer = setTimeout(() => {
     workerDone = true
@@ -583,7 +590,17 @@ element('run').onclick = () => {
   running = stop
   addEventListener('message', receive)
   document.body.append(frame)
-  if (steps.length) nextStep()
+  if (steps.length) {
+    element('nextStep').disabled = false
+    element('stopSteps').disabled = false
+    element('nextStep').onclick = nextStep
+    element('stopSteps').onclick = () => {
+      stop()
+      element('stepDescription').textContent = '실행 흐름을 중지했습니다.'
+    }
+    nextStep()
+    element('nextStep').focus({preventScroll: true})
+  }
 }
 showCatalog([], false)
 </script>
