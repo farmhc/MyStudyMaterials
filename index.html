@@ -94,6 +94,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   </div>
   <section class="panel result">
     <div class="bar"><h2>실행 결과</h2><div class="actions"><label id="scenarioControl" hidden>실행 조건 <select id="scenario"><option value="success">성공</option><option value="failure">실패</option></select></label><button class="primary" id="run">▶ 실행</button></div></div>
+    <div id="executionStep" hidden>
+      <p id="stepDescription" role="status"></p>
+      <pre id="stepCode" class="console"></pre>
+    </div>
     <div class="results">
       <div>실행 전 · 예상 출력<pre class="console" id="expected"></pre></div>
       <div>실행 후 · 실제 출력<pre class="console" id="output" aria-live="polite"></pre></div>
@@ -333,6 +337,15 @@ function openNote(key) {
   element('title').focus()
 }
 
+function highlightLine(index) {
+  Array.from(element('code').querySelectorAll('button')).forEach((control, row) => {
+    control.setAttribute('aria-pressed', String(row === index))
+  })
+  Array.from(element('explanations').children).forEach((explanation, row) => {
+    explanation.classList.toggle('active', row === index)
+  })
+}
+
 function render() {
   const note = currentNote()
   const hasTimer = /\bsetTimeout\s*\(/.test(note.code)
@@ -359,12 +372,7 @@ function render() {
     button.setAttribute('aria-pressed', 'false')
     button.append(code)
     button.onclick = () => {
-      Array.from(element('code').querySelectorAll('button')).forEach((control, row) => {
-        control.setAttribute('aria-pressed', String(row === index))
-      })
-      Array.from(element('explanations').children).forEach((explanation, row) => {
-        explanation.classList.toggle('active', row === index)
-      })
+      highlightLine(index)
       if (matchMedia('(max-width: 700px)').matches) {
         element('explanations').children[index]?.scrollIntoView({block: 'nearest'})
       }
@@ -377,6 +385,7 @@ function render() {
     li.textContent = text
     return li
   }))
+  element('executionStep').hidden = true
   element('output').textContent = '실행 버튼을 누르면 표시됩니다.'
   element('status').textContent = ''
   if (running) running()
@@ -489,7 +498,20 @@ element('scenario').onchange = () => {
   const note = currentNote()
   element('code').querySelector('code').textContent = executionCode(note).split('\n')[0]
   element('expected').textContent = element('scenario').value === 'failure' ? note.failureExpected : note.expected
+  element('executionStep').hidden = true
   element('output').textContent = '실행 버튼을 누르면 표시됩니다.'
+}
+
+// Selected execution points for the bundled lessons.
+function executionSteps(note, failure) {
+  const index = builtInNotes.findIndex(lesson => lesson.code === note.code)
+  switch (index) {
+    case 0: return [[1], [2, true], [3], [failure ? 5 : 4], [6], [9, true], [failure ? 8 : 7, true]]
+    case 1: return [[1], [7], [2], [10], [3, true]]
+    case 2: return [[1], [5], [11], [2], [8], [14], [3, true]]
+    case 3: return [[6], [2], [8], [14], [3], [11], [17], [4, true]]
+    default: return []
+  }
 }
 
 element('run').onclick = () => {
@@ -498,30 +520,70 @@ element('run').onclick = () => {
   frame.hidden = true
   frame.setAttribute('sandbox', 'allow-scripts')
   const policy = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'"
-  const code = JSON.stringify(executionCode(note)).replaceAll('<', '\\u003c')
+  const displayedCode = executionCode(note)
+  const lines = displayedCode.split('\n')
+  const steps = executionSteps(note, element('scenario').value === 'failure')
+  const code = JSON.stringify(displayedCode).replaceAll('<', '\\u003c')
   frame.srcdoc = '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy
     + '"><script>(' + startWorker.toString() + ')(' + code + ')<\/script>'
   element('run').disabled = true
   element('output').textContent = ''
+  const messages = []
+  let step = 0
+  let allowance = steps.length ? 0 : Infinity
+  let drawn = 0
+  let animation
+  let workerDone = false
+  element('executionStep').hidden = !steps.length
+  function flush() {
+    const output = element('output')
+    while (drawn < Math.min(allowance, messages.length)) {
+      if (output.textContent.length < 16000) output.textContent += messages[drawn] + '\n'
+      drawn++
+    }
+  }
   function receive(event) {
     if (event.source !== frame.contentWindow || typeof event.data !== 'string') return
-    const output = element('output')
-    if (output.textContent.length < 16000) output.textContent += event.data.slice(0, 16000) + '\n'
+    if (messages.length >= 256) return
+    messages.push(event.data.slice(0, 16000))
+    flush()
   }
   function stop() {
     clearTimeout(timer)
+    clearTimeout(animation)
     removeEventListener('message', receive)
     frame.remove()
     running = null
     element('run').disabled = false
   }
-  const timer = setTimeout(() => {
-    if (!element('output').textContent) element('output').textContent = '3초 동안 출력이 없었습니다.'
+  function finish() {
+    if (!workerDone || step < steps.length) return
+    allowance = Infinity
+    flush()
+    if (!messages.length) element('output').textContent = '3초 동안 출력이 없었습니다.'
+    if (steps.length) element('stepDescription').textContent = '실행 흐름 완료'
     stop()
+  }
+  function nextStep() {
+    const [line, prints] = steps[step++]
+    highlightLine(line - 1)
+    element('stepDescription').textContent = step + '/' + steps.length + ' · ' + line + '번 줄 · ' + note.explanations[line - 1]
+    element('stepCode').textContent = lines[line - 1].trim()
+    if (prints) allowance++
+    flush()
+    if (step < steps.length) animation = setTimeout(nextStep, 650)
+    else finish()
+  }
+  const timer = setTimeout(() => {
+    workerDone = true
+    removeEventListener('message', receive)
+    frame.remove()
+    finish()
   }, 3000)
   running = stop
   addEventListener('message', receive)
   document.body.append(frame)
+  if (steps.length) nextStep()
 }
 showCatalog([], false)
 </script>
