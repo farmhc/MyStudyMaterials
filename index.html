@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개념 노트</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#222b27;font:16px/1.65 system-ui,sans-serif}header{background:#193c32;color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center}header strong{font-size:22px}button,select,textarea{font:inherit}button{cursor:pointer;border:1px solid #b8c9bf;border-radius:8px;padding:8px 16px;background:#fff;color:#193c32}button.primary{background:#205d49;color:white;border-color:#205d49}button:disabled{opacity:.6}main{max-width:1120px;margin:38px auto;padding:0 20px}.bar,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar{justify-content:space-between}select{max-width:100%;padding:7px;border:1px solid #b8c9bf;border-radius:8px;background:white}h1{font-size:clamp(32px,6vw,56px);margin:0;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 14px}.path{color:#426355;margin:28px 0 2px}.intro{max-width:740px;margin:4px 0 26px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.panel{background:#fff;border:1px solid #dedfd6;border-radius:14px;padding:20px;min-width:0}ol{padding-left:25px;margin:0}li{padding:7px 0;border-bottom:1px solid #eee}code,pre{font-family:ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.source{background:#222f2a;color:#e1f5e8;padding:16px 16px 16px 40px;border-radius:10px}.source li{border:0;padding:2px 0}.console{margin:8px 0;color:#e3f4e9;background:#222f2a;padding:12px;border-radius:8px;min-height:48px}.result{margin-top:18px}.results{display:grid;grid-template-columns:1fr 1fr;gap:16px}dialog{width:min(680px,92vw);border:1px solid #ddd;border-radius:14px;padding:24px}dialog::backdrop{background:#14251d88}textarea{display:block;width:100%;min-height:230px;margin:10px 0;padding:10px}#status,#importError{color:#39594a}@media(max-width:700px){.grid,.results{grid-template-columns:1fr}main{margin-top:22px}}
+#catalog h1{margin-bottom:20px}.catalog-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}.catalog-list button{text-align:left;padding:18px}.catalog-list span{display:block;font-size:14px;color:#426355}.catalog-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.metadata{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 22px}.metadata label{flex:1 1 140px;font-size:14px}.metadata input{display:block;width:100%;padding:8px;border:1px solid #b8c9bf;border-radius:8px;font:inherit;background:white}
+.search{margin:0 0 22px}.search input{display:block;width:min(100%,520px);padding:10px 12px;border:1px solid #b8c9bf;border-radius:8px;font:inherit}.search-match{margin-top:8px;background:#edf1eb;padding:6px 8px;border-radius:5px}
+/* Botanical notebook palette */
+:root{--paper:#f6f3e8;--cream:#fffdf6;--forest:#203b2d;--fern:#4b624b;--line:#d8dfce;--mist:#e9efdf}
+body{background:var(--paper);color:var(--forest)}
+header{background:var(--cream);color:var(--forest);border-bottom:1px solid var(--line);padding:16px max(24px,calc((100% - 1080px)/2))}
+header strong,h1,h2,.catalog-list button{font-family:Georgia,"Noto Serif CJK KR",serif}
+header strong{font-size:24px}
+main{max-width:1120px;margin:52px auto;padding:0 24px 44px}
+h1{font-weight:600;line-height:1.2;letter-spacing:-.045em}
+h2{font-size:21px}
+button{background:var(--cream);border-color:var(--line);color:var(--forest)}
+button:hover{background:var(--mist);border-color:#839879}
+button.primary,#save{background:var(--forest);color:var(--cream);border-color:var(--forest)}
+button.primary:hover,#save:hover{background:#34573e}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #66834f;outline-offset:3px}
+#catalogTitle{margin-bottom:24px}
+.search{margin-bottom:30px}
+.search label{display:block;margin-bottom:6px;color:var(--fern);font-size:14px;font-weight:650}
+.search input{width:min(100%,660px);padding:14px 16px;background:var(--cream);border-color:var(--line);border-radius:10px}
+.catalog-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.catalog-list button{min-height:108px;padding:20px;font-size:21px;border-radius:12px}
+.catalog-list span{margin-top:6px;font-family:system-ui,sans-serif;color:var(--fern)}
+.search-match{background:var(--mist);line-height:1.5}
+.panel,dialog{background:var(--cream);border-color:var(--line)}
+.intro{color:var(--fern);margin-top:12px}
+.metadata input{background:var(--cream);border-color:var(--line);color:var(--forest)}
+.source,.console{background:#202f26;color:#eef3e5}
+.source li{padding:0;margin-bottom:2px}
+.source button{display:block;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;text-align:left;border-radius:4px}
+.source button:hover,.source button[aria-pressed="true"]{background:#3c5743}
+#explanations li{padding:5px 8px;border-bottom-color:var(--line);border-radius:4px;margin-bottom:2px}
+#explanations li.active{background:var(--mist);box-shadow:inset 3px 0 #66834f}
+@media(max-width:700px){main{margin-top:28px}.catalog-list button{min-height:84px}}
+.references{margin-top:18px}.references details+details{margin-top:10px}.references summary{cursor:pointer;font-weight:650}.references p{margin:8px 0}.references a{color:var(--fern)}
+</style>
+<header><strong>개념 노트</strong><button id="openImport">가져오기</button></header>
+<main>
+  <section id="catalog" aria-labelledby="catalogTitle">
+    <nav class="catalog-nav" id="categoryPath" aria-label="카테고리 경로"></nav>
+    <h1 id="catalogTitle" tabindex="-1">학습 분야</h1>
+    <div class="search"><label for="query">노트 검색</label><input type="search" id="query" placeholder="예: Promise.resolve"></div>
+    <p id="searchStatus" role="status" hidden></p>
+    <div class="catalog-list" id="categoryList"></div>
+  </section>
+  <article id="note" hidden>
+  <div class="bar"><button id="backToCatalog">← 목록</button><button id="save" type="submit" form="metadata">저장</button></div>
+  <p class="path" id="topic"></p><h1 id="title" tabindex="-1"></h1><p class="intro" id="summary"></p>
+  <form id="metadata" class="metadata">
+    <label>학습일자<input type="date" id="studyDate"></label>
+    <label>대분류<input id="major" required></label>
+    <label>중분류<input id="middle" required></label>
+    <label>소분류<input id="minor" required></label>
+  </form>
+  <div class="grid">
+    <section class="panel"><h2>예제 코드</h2><ol class="source" id="code"></ol></section>
+    <section class="panel"><h2>줄별 설명</h2><ol id="explanations"></ol></section>
+  </div>
+  <section class="panel result">
+    <div class="bar"><h2>실행 결과</h2><div class="actions"><label id="scenarioControl" hidden>실행 조건 <select id="scenario"><option value="success">성공</option><option value="failure">실패</option></select></label><button class="primary" id="run">▶ 실행</button></div></div>
+    <div class="results">
+      <div>실행 전 · 예상 출력<pre class="console" id="expected"></pre></div>
+      <div>실행 후 · 실제 출력<pre class="console" id="output" aria-live="polite"></pre></div>
+    </div>
+  </section>
+  <section class="panel references" id="references" aria-labelledby="referencesTitle" hidden>
+    <h2 id="referencesTitle">참조 자료</h2>
+    <details id="timerReference" hidden>
+      <summary><code>setTimeout</code> · 나중에 함수 실행하기</summary>
+      <p><code>setTimeout(() =&gt; callback(team), 20)</code>은 콜백을 약 20밀리초 뒤에 실행하도록 예약합니다. 예약한 뒤 현재 코드는 계속 진행하고, 타이머 시간이 지난 뒤 실행할 차례가 되면 <code>callback(team)</code>을 호출합니다.</p>
+      <p><a href="https://developer.mozilla.org/ko/docs/Web/API/Window/setTimeout" target="_blank" rel="noopener noreferrer">MDN · setTimeout</a></p>
+    </details>
+    <details id="arrowReference" hidden>
+      <summary>화살표 함수 · 짧은 표현과 <code>return</code></summary>
+      <p><code>team =&gt; getMembers(team.id)</code>처럼 본문이 표현식 하나면 그 값을 자동으로 반환합니다. 중괄호로 본문을 쓰면 반환할 값 앞에 <code>return</code>을 적어야 합니다.</p>
+      <pre class="console"><code>team =&gt; {
+  return getMembers(team.id)
+}</code></pre>
+      <p><code>.then()</code>은 이렇게 반환한 Promise를 기다립니다. 타이머 예제에서는 화살표 함수가 나중에 콜백을 호출하는 역할을 합니다.</p>
+      <p><a href="https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Functions/Arrow_functions" target="_blank" rel="noopener noreferrer">MDN · 화살표 함수 표현</a></p>
+    </details>
+  </section>
+  <p id="status" role="status"></p>
+  </article>
+</main>
+<dialog id="importDialog">
+  <h2>학습 자료 가져오기</h2>
+  <label for="payload">데스크톱 대화에서 정리한 JSON 자료를 통째로 붙여넣으세요.</label>
+  <textarea id="payload" spellcheck="false"></textarea>
+  <div class="actions"><button class="primary" id="load">열기</button><button id="copy">예시 형식 복사</button><button id="closeImport">닫기</button></div>
+  <p id="importError" role="status"></p>
+</dialog>
+<script>
+const example = {
+  major: 'JavaScript',
+  middle: '비동기 처리',
+  minor: 'Promise',
+  studyDate: '',
+  title: 'Promise 시작하기',
+  summary: 'Promise는 성공 값이나 실패 이유를 전달합니다. 실행 조건을 바꿔 then과 catch 중 어떤 함수가 호출되는지 비교해 보세요.',
+  code: [
+    "const succeed = true",
+    "console.log('1. 요청 시작')",
+    "const request = succeed",
+    "  ? Promise.resolve('응답 도착')",
+    "  : Promise.reject(new Error('응답 실패'))",
+    "request",
+    "  .then(value => console.log('3. 성공: ' + value))",
+    "  .catch(error => console.log('3. 실패: ' + error.message))",
+    "console.log('2. 다음 작업')"
+  ].join('\n'),
+  explanations: [
+    '실행 조건이 성공이면 true, 실패이면 false입니다.',
+    '요청을 시작했다는 메시지를 출력합니다.',
+    '실행 조건에 따라 아래 두 Promise 중 하나를 선택합니다.',
+    '성공 경로에서는 응답 값을 담은 Promise를 만듭니다.',
+    '실패 경로에서는 Error를 실패 이유로 담은 Promise를 만듭니다.',
+    '선택한 Promise에 결과 처리 함수를 연결합니다.',
+    '성공하면 then에서 응답 값을 출력합니다.',
+    '실패하면 then의 성공 함수를 건너뛰고 catch에서 오류 메시지를 출력합니다.',
+    'then과 catch가 실행되기 전에 다음 작업을 출력합니다.'
+  ],
+  expected: '1. 요청 시작\n2. 다음 작업\n3. 성공: 응답 도착',
+  failureExpected: '1. 요청 시작\n2. 다음 작업\n3. 실패: 응답 실패'
+}
+const teamLookup = [
+  ["function findTeam(name, callback) {", '두 번째 매개변수 callback은 findTeam을 호출할 때 넘긴 함수입니다.'],
+  ["  setTimeout(() => callback({ id: 7, name }), 20)", '잠시 뒤 callback을 호출해 팀 객체를 전달합니다.'],
+  ["}", '팀 조회 함수 정의를 마칩니다.'],
+  ["function findMembers(teamId, callback) {", '팀 ID와 멤버 목록을 받을 callback을 전달받습니다.'],
+  ["  setTimeout(() => callback(teamId === 7 ? ['민지', '준호'] : []), 20)", '잠시 뒤 팀 ID가 7이면 예제 멤버를 전달합니다.'],
+  ["}", '멤버 조회 함수 정의를 마칩니다.']
+]
+const teamPromises = [
+  ["function getTeam(name) {", '팀 조회를 Promise로 감쌉니다.'],
+  ["  return new Promise(resolve => findTeam(name, resolve))", '팀 조회 결과를 resolve에 전달합니다.'],
+  ["}", '팀 조회 Promise 함수 정의를 마칩니다.'],
+  ["function getMembers(teamId) {", '멤버 조회를 Promise로 감쌉니다.'],
+  ["  return new Promise(resolve => findMembers(teamId, resolve))", '멤버 조회 결과를 resolve에 전달합니다.'],
+  ["}", '멤버 조회 Promise 함수 정의를 마칩니다.']
+]
+function teamLesson(title, summary, steps) {
+  const lines = [...steps, ...teamLookup]
+  return {
+    major: 'JavaScript', middle: '비동기 처리', minor: 'Promise', studyDate: '',
+    title, summary,
+    code: lines.map(([line]) => line).join('\n'),
+    explanations: lines.map(([, explanation]) => explanation),
+    expected: '민지, 준호'
+  }
+}
+const builtInNotes = [
+  example,
+  teamLesson('콜백 중첩으로 팀 멤버 조회하기',
+    '개발팀을 찾으면 팀 ID가 나옵니다. 그 ID가 있어야 멤버를 조회할 수 있어서, 두 번째 조회를 첫 번째 콜백 안에서 시작합니다. 아래의 조회 함수는 예제 데이터를 사용합니다.', [
+      ["findTeam('개발팀', team => {", '개발팀을 찾고, 결과가 도착하면 team으로 받습니다.'],
+      ["  findMembers(team.id, members => {", '팀 ID를 넘겨 멤버를 찾습니다. 이 콜백이 첫 번째 콜백 안에 있습니다.'],
+      ["    console.log(members.join(', '))", '조회한 멤버 이름을 출력합니다.'],
+      ["  })", '멤버 조회 콜백을 닫습니다.'],
+      ["})", '팀 조회 콜백을 닫습니다.']
+    ]),
+  teamLesson('Promise 체인으로 콜백 중첩 줄이기',
+    '같은 팀과 멤버를 조회합니다. 첫 번째 then이 멤버 조회 Promise를 반환하면 두 번째 then은 멤버가 도착할 때까지 기다립니다.', [
+      ["getTeam('개발팀')", '팀 결과를 담을 Promise를 얻습니다.'],
+      ["  .then(team => getMembers(team.id))", '팀 ID를 넘겨 멤버를 조회하고 그 Promise를 반환합니다.'],
+      ["  .then(members => console.log(members.join(', ')))", '멤버 목록을 받으면 이름을 출력합니다.'],
+      ...teamPromises
+    ]),
+  teamLesson('async/await로 같은 팀 멤버 조회하기',
+    '같은 두 Promise를 await로 기다립니다. 팀 조회에서 얻은 ID를 바로 다음 줄에서 사용합니다.', [
+      ["async function showMembers() {", '함수 안에서 await를 쓸 수 있게 합니다.'],
+      ["  const team = await getTeam('개발팀')", '팀 조회가 끝나면 team으로 결과를 받습니다.'],
+      ["  const members = await getMembers(team.id)", '팀 ID를 넘기고 멤버 목록이 올 때까지 기다립니다.'],
+      ["  console.log(members.join(', '))", '조회한 멤버 이름을 출력합니다.'],
+      ["}", 'showMembers 함수 정의를 마칩니다.'],
+      ["showMembers()", '팀 멤버 조회를 시작합니다.'],
+      ...teamPromises
+    ])
+]
+const element = id => document.getElementById(id)
+const storageKey = 'concept-notes-v1'
+let saved = []
+try { saved = JSON.parse(localStorage.getItem(storageKey)) || [] } catch {}
+let draft = example
+let selected = ''
+let running = null
+let category = []
+
+const categoryFields = ['major', 'middle', 'minor']
+
+function topicPath(note) {
+  const legacy = (note.topic ?? '').split('/').map(part => part.trim()).filter(Boolean)
+  return categoryFields.map((key, index) =>
+    note[key]?.trim() || (index === 2 ? legacy.slice(2).join(' / ') : legacy[index]) || '미분류'
+  )
+}
+
+function today() {
+  const date = new Date()
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+}
+
+function showCatalog(path = [], focus = true) {
+  category = path
+  if (running) running()
+  element('note').hidden = true
+  element('catalog').hidden = false
+  const terms = element('query').value.toLowerCase().trim().split(/\s+/).filter(Boolean)
+  const title = element('catalogTitle')
+  title.textContent = path.at(-1) ?? '학습 분야'
+  const navigation = element('categoryPath')
+  const list = element('categoryList')
+  navigation.replaceChildren()
+  list.replaceChildren()
+  const addButton = (container, label, action, detail) => {
+    const button = document.createElement('button')
+    button.textContent = label
+    if (detail) {
+      const description = document.createElement('span')
+      description.textContent = detail
+      button.append(description)
+    }
+    button.onclick = action
+    container.append(button)
+  }
+  if (path.length && !terms.length) {
+    addButton(navigation, '학습 분야', () => showCatalog([]))
+    path.slice(0, -1).forEach((part, index) => {
+      addButton(navigation, part, () => showCatalog(path.slice(0, index + 1)))
+    })
+  }
+
+  const available = saved.map((note, index) => ({note, key: String(index)}))
+  if (!saved.some(note => JSON.stringify(note) === JSON.stringify(draft))) {
+    available.push({note: draft, key: ''})
+  }
+  builtInNotes.forEach((builtIn, index) => {
+    if (!available.some(({note}) => JSON.stringify(note) === JSON.stringify(builtIn))) {
+      available.push({note: builtIn, key: 'builtin:' + index})
+    }
+  })
+  const status = element('searchStatus')
+  status.hidden = !terms.length
+  if (terms.length) {
+    title.textContent = '검색 결과'
+    let count = 0
+    for (const {note, key} of available) {
+      const pathLabel = topicPath(note).join(' › ')
+      const searchable = [note.code, note.title, note.summary, ...note.explanations, pathLabel, note.studyDate]
+        .join(' ').toLowerCase()
+      if (!terms.every(term => searchable.includes(term))) continue
+      count++
+      addButton(list, note.title, () => openNote(key), pathLabel)
+      const line = note.code.split('\n').find(line => terms.some(term => line.toLowerCase().includes(term)))
+      if (line) {
+        const excerpt = document.createElement('span')
+        excerpt.className = 'search-match'
+        const code = document.createElement('code')
+        code.textContent = line.trim()
+        excerpt.append(code)
+        list.lastElementChild.append(excerpt)
+      }
+    }
+    status.textContent = count ? '노트 ' + count + '개' : '일치하는 노트가 없습니다.'
+    if (focus) title.focus()
+    return
+  }
+  const subcategories = new Map()
+  const notes = []
+  for (const entry of available) {
+    const parts = topicPath(entry.note)
+    if (!path.every((part, index) => parts[index] === part)) continue
+    const next = parts[path.length]
+    if (next) subcategories.set(next, (subcategories.get(next) ?? 0) + 1)
+    else notes.push(entry)
+  }
+  for (const [name, count] of subcategories) {
+    addButton(list, name, () => showCatalog([...path, name]), '노트 ' + count + '개')
+  }
+  for (const {note, key} of notes) {
+    addButton(list, note.title, () => openNote(key), note.studyDate || '학습일자 미입력')
+  }
+  if (focus) title.focus()
+}
+
+function currentNote() {
+  if (selected.startsWith('builtin:')) return builtInNotes[Number(selected.slice(8))]
+  return selected === '' ? draft : saved[Number(selected)]
+}
+
+function openNote(key) {
+  selected = key
+  category = topicPath(currentNote())
+  element('catalog').hidden = true
+  element('note').hidden = false
+  render()
+  element('title').focus()
+}
+
+function render() {
+  const note = currentNote()
+  const hasTimer = /\bsetTimeout\s*\(/.test(note.code)
+  const hasArrow = note.code.includes('=>')
+  for (const [id, visible] of [['timerReference', hasTimer], ['arrowReference', hasArrow]]) {
+    element(id).hidden = !visible
+    element(id).open = false
+  }
+  element('references').hidden = !hasTimer && !hasArrow
+  for (const key of ['title', 'summary', 'expected']) element(key).textContent = note[key]
+  element('topic').textContent = topicPath(note).join(' › ')
+  topicPath(note).forEach((value, index) => { element(categoryFields[index]).value = value })
+  element('studyDate').value = note.studyDate || (saved.includes(note) ? '' : today())
+  element('scenarioControl').hidden = !note.failureExpected
+  element('scenario').value = 'success'
+  const lines = note.code.split('\n')
+  element('code').replaceChildren(...lines.map((line, index) => {
+    const li = document.createElement('li')
+    const code = document.createElement('code')
+    code.textContent = line || ' '
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.setAttribute('aria-label', (index + 1) + '번 줄 설명 선택')
+    button.setAttribute('aria-pressed', 'false')
+    button.append(code)
+    button.onclick = () => {
+      Array.from(element('code').querySelectorAll('button')).forEach((control, row) => {
+        control.setAttribute('aria-pressed', String(row === index))
+      })
+      Array.from(element('explanations').children).forEach((explanation, row) => {
+        explanation.classList.toggle('active', row === index)
+      })
+      if (matchMedia('(max-width: 700px)').matches) {
+        element('explanations').children[index]?.scrollIntoView({block: 'nearest'})
+      }
+    }
+    li.append(button)
+    return li
+  }))
+  element('explanations').replaceChildren(...note.explanations.map(text => {
+    const li = document.createElement('li')
+    li.textContent = text
+    return li
+  }))
+  element('output').textContent = '실행 버튼을 누르면 표시됩니다.'
+  element('status').textContent = ''
+  if (running) running()
+}
+element('query').oninput = () => showCatalog(category, false)
+element('backToCatalog').onclick = () => showCatalog(category)
+element('metadata').onsubmit = event => {
+  event.preventDefault()
+  const values = categoryFields.map(key => element(key).value.trim())
+  if (values.some(value => !value)) {
+    element('status').textContent = '대분류, 중분류, 소분류를 모두 입력하세요.'
+    return
+  }
+  const note = currentNote()
+  const updatedNote = {...note, major: values[0], middle: values[1], minor: values[2],
+    studyDate: element('studyDate').value}
+  let index = saved.indexOf(note)
+  if (index === -1) index = saved.findIndex(item => JSON.stringify(item) === JSON.stringify(updatedNote))
+  const updated = [...saved]
+  if (index === -1) updated.unshift(updatedNote)
+  else updated[index] = updatedNote
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(updated))
+    saved = updated
+    selected = String(Math.max(index, 0))
+    category = topicPath(updatedNote)
+    render()
+    element('status').textContent = '이 브라우저에 저장했습니다.'
+  } catch {
+    element('status').textContent = '브라우저에 저장할 수 없습니다.'
+  }
+}
+element('openImport').onclick = () => element('importDialog').showModal()
+element('closeImport').onclick = () => element('importDialog').close()
+element('copy').onclick = async () => {
+  const template = JSON.stringify(example, null, 2)
+  try {
+    await navigator.clipboard.writeText(template)
+    element('importError').textContent = '예시 형식을 복사했습니다.'
+  } catch {
+    element('payload').value ||= template
+    element('payload').select()
+    element('importError').textContent = '선택된 내용을 복사하세요.'
+  }
+}
+element('load').onclick = () => {
+  try {
+    const raw = element('payload').value.trim().replace(/^\x60\x60\x60(?:json)?\s*/i, '').replace(/\s*\x60\x60\x60$/, '')
+    const note = JSON.parse(raw)
+    const fields = ['title', 'summary', 'code', 'expected']
+    if (!note || !fields.every(key => typeof note[key] === 'string' && note[key].trim())
+      || !Array.isArray(note.explanations) || note.explanations.length !== note.code.split('\n').length
+      || !note.explanations.every(line => typeof line === 'string')) {
+      throw new Error('필수 항목과 코드 줄에 대응하는 설명을 확인하세요.')
+    }
+    const dateInput = element('studyDate')
+    if (note.studyDate) {
+      const probe = dateInput.cloneNode()
+      probe.value = note.studyDate
+      if (probe.value !== note.studyDate) throw new Error('학습일자는 YYYY-MM-DD 형식으로 입력하세요.')
+    }
+    if (categoryFields.some(key => note[key] != null && typeof note[key] !== 'string')) {
+      throw new Error('분류 이름은 텍스트로 입력하세요.')
+    }
+    if (note.failureExpected != null) {
+      if (typeof note.failureExpected !== 'string' || !note.failureExpected.trim()
+        || !/^const succeed = true(?=\r?\n)/.test(note.code)) {
+        throw new Error('실패 예제는 첫 줄에 const succeed = true와 실패 예상 출력이 필요합니다.')
+      }
+      fields.push('failureExpected')
+    }
+    const [major, middle, minor] = topicPath({...note, topic: typeof note.topic === 'string' ? note.topic : ''})
+    draft = {...Object.fromEntries([...fields, 'explanations'].map(key => [key, note[key]])),
+      major, middle, minor, studyDate: note.studyDate || today()}
+    element('importDialog').close()
+    openNote('')
+    element('payload').value = ''
+    element('importError').textContent = ''
+  } catch (error) {
+    element('importError').textContent = '가져올 수 없습니다. ' + error.message
+  }
+}
+
+function startWorker(code) {
+  const source = [
+    "const send = self.postMessage.bind(self)",
+    "const stringify = value => typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value))",
+    "for (const level of ['log', 'info', 'warn', 'error']) console[level] = (...args) => send(args.map(stringify).join(' '))",
+    "self.onmessage = async ({data}) => {",
+    "  try { await Object.getPrototypeOf(async function () {}).constructor(data)() }",
+    "  catch (error) { send(error.name + ': ' + error.message) }",
+    "}",
+    "self.onunhandledrejection = event => send('처리되지 않은 Promise 오류: ' + event.reason)"
+  ].join('\n')
+  const url = URL.createObjectURL(new Blob([source], {type: 'text/javascript'}))
+  const worker = new Worker(url)
+  URL.revokeObjectURL(url)
+  worker.onmessage = event => parent.postMessage(event.data, '*')
+  worker.onerror = event => parent.postMessage(event.message, '*')
+  worker.postMessage(code)
+}
+function executionCode(note) {
+  return note.failureExpected && element('scenario').value === 'failure'
+    ? note.code.replace(/^const succeed = true(?=\r?\n)/, 'const succeed = false')
+    : note.code
+}
+
+element('scenario').onchange = () => {
+  if (running) running()
+  const note = currentNote()
+  element('code').querySelector('code').textContent = executionCode(note).split('\n')[0]
+  element('expected').textContent = element('scenario').value === 'failure' ? note.failureExpected : note.expected
+  element('output').textContent = '실행 버튼을 누르면 표시됩니다.'
+}
+
+element('run').onclick = () => {
+  const note = currentNote()
+  const frame = document.createElement('iframe')
+  frame.hidden = true
+  frame.setAttribute('sandbox', 'allow-scripts')
+  const policy = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'"
+  const code = JSON.stringify(executionCode(note)).replaceAll('<', '\\u003c')
+  frame.srcdoc = '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy
+    + '"><script>(' + startWorker.toString() + ')(' + code + ')<\/script>'
+  element('run').disabled = true
+  element('output').textContent = ''
+  function receive(event) {
+    if (event.source !== frame.contentWindow || typeof event.data !== 'string') return
+    const output = element('output')
+    if (output.textContent.length < 16000) output.textContent += event.data.slice(0, 16000) + '\n'
+  }
+  function stop() {
+    clearTimeout(timer)
+    removeEventListener('message', receive)
+    frame.remove()
+    running = null
+    element('run').disabled = false
+  }
+  const timer = setTimeout(() => {
+    if (!element('output').textContent) element('output').textContent = '3초 동안 출력이 없었습니다.'
+    stop()
+  }, 3000)
+  running = stop
+  addEventListener('message', receive)
+  document.body.append(frame)
+}
+showCatalog([], false)
+</script>
+</html>
