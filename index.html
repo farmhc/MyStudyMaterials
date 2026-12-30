@@ -41,6 +41,34 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #explanations li.active{background:var(--mist);box-shadow:inset 3px 0 #66834f}
 @media(max-width:700px){main{margin-top:28px}.catalog-list button{min-height:84px}}
 .references{margin-top:18px}.references details+details{margin-top:10px}.references summary{cursor:pointer;font-weight:650}.references p{margin:8px 0}.references a{color:var(--fern)}
+/* Compact reading layout for phone portrait viewports. */
+@media (max-width: 480px) {
+  body{font-size:14px;line-height:1.5}
+  header{padding:8px 14px}
+  header strong{font-size:19px}
+  main{margin:18px auto 0;padding:0 12px 28px}
+  h1{font-size:27px}
+  h2{font-size:16px;margin-bottom:8px}
+  #catalogTitle{margin-bottom:12px}
+  .path{font-size:12px;margin-top:14px}
+  .intro{margin:7px 0 14px}
+  .search{margin-bottom:16px}
+  .search input,.metadata input,textarea{min-height:44px;font-size:16px}
+  .search input{padding:8px 10px}
+  header button,.bar button,.catalog-nav button,.actions button{min-height:44px;padding:6px 12px}
+  .catalog-list,.grid,.results{gap:10px}
+  .catalog-list button{min-height:64px;padding:12px;font-size:17px}
+  .catalog-list span{margin-top:3px;font-size:12px}
+  .metadata{margin-bottom:14px;gap:8px}
+  .metadata label{flex-basis:calc((100% - 8px)/2);min-width:0;font-size:12px}
+  .metadata input{min-width:0}
+  .panel{padding:12px}
+  .source{margin:0;padding:8px 8px 8px 30px;font-size:12px}
+  .source button{min-height:28px;padding:4px 6px}
+  #explanations li{padding:4px 6px}
+  .console{padding:8px;font-size:12px}
+  .result,.references{margin-top:10px}
+}
 </style>
 <header><strong>개념 노트</strong><button id="openImport">가져오기</button></header>
 <main>
